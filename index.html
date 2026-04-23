@@ -1,0 +1,1536 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>ION CYPHER — DEFINE YOUR PRESENCE</title>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Rajdhani:wght@300;400;500;600;700&family=Orbitron:wght@400;500;700;900&display=swap" rel="stylesheet"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.2/babel.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/axios/1.6.2/axios.min.js"></script>
+<style>
+:root {
+  --bg: #060c10;
+  --bg2: #0a1520;
+  --bg3: #0d1e2e;
+  --surface: #0f2030;
+  --surface2: #162840;
+  --cyan: #00e5cc;
+  --cyan-dim: #00a896;
+  --gold: #d4a017;
+  --gold-dim: #a07810;
+  --red: #ff3a5c;
+  --green: #00ff88;
+  --text: #c8e0f0;
+  --text-dim: #6a8fa8;
+  --text-bright: #e8f4ff;
+  --border: rgba(0,229,204,0.15);
+  --border-bright: rgba(0,229,204,0.4);
+  --font-mono: 'Share Tech Mono', monospace;
+  --font-display: 'Orbitron', sans-serif;
+  --font-body: 'Rajdhani', sans-serif;
+  --glow-cyan: 0 0 20px rgba(0,229,204,0.4);
+  --glow-gold: 0 0 20px rgba(212,160,23,0.4);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:var(--font-body);overflow-x:hidden;min-height:100vh}
+body::before{content:'';position:fixed;top:0;left:0;right:0;bottom:0;background:
+  repeating-linear-gradient(0deg,transparent,transparent 40px,rgba(0,229,204,0.02) 40px,rgba(0,229,204,0.02) 41px),
+  repeating-linear-gradient(90deg,transparent,transparent 40px,rgba(0,229,204,0.02) 40px,rgba(0,229,204,0.02) 41px);
+  pointer-events:none;z-index:0}
+
+/* Scrollbar */
+::-webkit-scrollbar{width:4px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--cyan-dim);border-radius:2px}
+
+/* ===== TYPOGRAPHY ===== */
+h1,h2,h3{font-family:var(--font-display);letter-spacing:0.05em}
+.mono{font-family:var(--font-mono)}
+
+/* ===== SCANLINE OVERLAY ===== */
+.scanlines::after{content:'';position:fixed;top:0;left:0;right:0;bottom:0;background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,0.08) 2px,rgba(0,0,0,0.08) 4px);pointer-events:none;z-index:9999}
+
+/* ===== BUTTONS ===== */
+.btn-primary{background:transparent;border:1px solid var(--cyan);color:var(--cyan);font-family:var(--font-mono);font-size:13px;padding:10px 24px;cursor:pointer;letter-spacing:2px;text-transform:uppercase;position:relative;overflow:hidden;transition:all 0.3s}
+.btn-primary::before{content:'';position:absolute;top:0;left:-100%;width:100%;height:100%;background:var(--cyan);transition:left 0.3s;z-index:-1}
+.btn-primary:hover{color:var(--bg);box-shadow:var(--glow-cyan)}
+.btn-primary:hover::before{left:0}
+.btn-gold{background:transparent;border:1px solid var(--gold);color:var(--gold);font-family:var(--font-mono);font-size:12px;padding:8px 18px;cursor:pointer;letter-spacing:2px;text-transform:uppercase;transition:all 0.3s}
+.btn-gold:hover{background:var(--gold);color:var(--bg);box-shadow:var(--glow-gold)}
+.btn-danger{background:transparent;border:1px solid var(--red);color:var(--red);font-family:var(--font-mono);font-size:11px;padding:6px 14px;cursor:pointer;letter-spacing:1px;text-transform:uppercase;transition:all 0.3s}
+.btn-danger:hover{background:var(--red);color:white}
+.btn-ghost{background:transparent;border:1px solid var(--border);color:var(--text-dim);font-family:var(--font-mono);font-size:11px;padding:6px 14px;cursor:pointer;letter-spacing:1px;text-transform:uppercase;transition:all 0.3s}
+.btn-ghost:hover{border-color:var(--cyan);color:var(--cyan)}
+
+/* ===== INPUTS ===== */
+.input-cyber{background:rgba(0,229,204,0.03);border:1px solid var(--border);color:var(--text);font-family:var(--font-mono);font-size:13px;padding:10px 14px;width:100%;outline:none;transition:all 0.3s}
+.input-cyber:focus{border-color:var(--cyan);box-shadow:inset 0 0 10px rgba(0,229,204,0.05),var(--glow-cyan)}
+.input-cyber::placeholder{color:var(--text-dim)}
+select.input-cyber option{background:var(--bg2)}
+
+/* ===== CARDS ===== */
+.card-cyber{background:var(--surface);border:1px solid var(--border);position:relative;overflow:hidden}
+.card-cyber::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--cyan),transparent);opacity:0.5}
+
+/* ===== BADGE ===== */
+.badge{font-family:var(--font-mono);font-size:10px;padding:3px 8px;letter-spacing:1px;text-transform:uppercase}
+.badge-cyan{background:rgba(0,229,204,0.1);border:1px solid var(--cyan);color:var(--cyan)}
+.badge-gold{background:rgba(212,160,23,0.1);border:1px solid var(--gold);color:var(--gold)}
+.badge-red{background:rgba(255,58,92,0.1);border:1px solid var(--red);color:var(--red)}
+.badge-green{background:rgba(0,255,136,0.1);border:1px solid var(--green);color:var(--green)}
+
+/* ===== NAV ===== */
+.navbar{position:fixed;top:0;left:0;right:0;z-index:1000;background:rgba(6,12,16,0.95);border-bottom:1px solid var(--border);backdrop-filter:blur(10px)}
+.nav-ticker{background:rgba(0,229,204,0.05);border-bottom:1px solid var(--border);padding:5px 20px;font-family:var(--font-mono);font-size:11px;color:var(--cyan-dim);letter-spacing:2px;text-align:center;animation:ticker 20s linear infinite}
+@keyframes ticker{0%{opacity:1}50%{opacity:0.5}100%{opacity:1}}
+.nav-inner{display:flex;align-items:center;justify-content:space-between;padding:0 40px;height:60px}
+.nav-logo{font-family:var(--font-display);font-size:20px;font-weight:900;color:var(--text-bright);cursor:pointer;letter-spacing:3px}
+.nav-logo span{color:var(--cyan)}
+.nav-links{display:flex;gap:30px;list-style:none}
+.nav-link{font-family:var(--font-mono);font-size:12px;letter-spacing:2px;color:var(--text-dim);cursor:pointer;text-transform:uppercase;transition:color 0.2s;text-decoration:none}
+.nav-link:hover,.nav-link.active{color:var(--cyan)}
+.nav-actions{display:flex;gap:16px;align-items:center}
+.nav-icon-btn{background:none;border:none;color:var(--text-dim);cursor:pointer;font-size:18px;transition:color 0.2s;position:relative}
+.nav-icon-btn:hover{color:var(--cyan)}
+.cart-count{position:absolute;top:-6px;right:-6px;background:var(--cyan);color:var(--bg);border-radius:50%;width:16px;height:16px;font-size:10px;display:flex;align-items:center;justify-content:center;font-family:var(--font-mono);font-weight:bold}
+
+/* ===== HERO ===== */
+.hero{min-height:100vh;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;padding-top:100px}
+.hero-bg{position:absolute;inset:0;background:radial-gradient(ellipse at 30% 50%,rgba(0,229,204,0.06) 0%,transparent 60%),radial-gradient(ellipse at 70% 30%,rgba(212,160,23,0.04) 0%,transparent 50%)}
+.hero-grid{position:absolute;inset:0;background-image:linear-gradient(rgba(0,229,204,0.04) 1px,transparent 1px),linear-gradient(90deg,rgba(0,229,204,0.04) 1px,transparent 1px);background-size:60px 60px}
+.hero-content{position:relative;z-index:1;text-align:center;max-width:800px;padding:40px}
+.hero-tag{font-family:var(--font-mono);font-size:11px;color:var(--cyan);letter-spacing:4px;margin-bottom:20px;display:flex;align-items:center;justify-content:center;gap:10px}
+.hero-tag::before,.hero-tag::after{content:'';width:40px;height:1px;background:var(--cyan);opacity:0.5}
+.hero-title{font-size:clamp(48px,8vw,96px);font-weight:900;line-height:0.95;letter-spacing:0.05em;margin-bottom:16px;color:var(--text-bright)}
+.hero-title span{color:var(--cyan);text-shadow:0 0 30px rgba(0,229,204,0.5)}
+.hero-sub{font-family:var(--font-mono);font-size:clamp(12px,2vw,16px);color:var(--text-dim);letter-spacing:4px;margin-bottom:40px}
+.hero-cta{display:flex;gap:16px;justify-content:center;flex-wrap:wrap}
+.hero-stats{display:flex;gap:60px;justify-content:center;margin-top:60px;padding-top:40px;border-top:1px solid var(--border)}
+.hero-stat{text-align:center}
+.hero-stat-val{font-family:var(--font-display);font-size:28px;color:var(--cyan);font-weight:700}
+.hero-stat-lab{font-family:var(--font-mono);font-size:10px;color:var(--text-dim);letter-spacing:2px;margin-top:4px}
+
+/* Corner decorations */
+.corner-tl,.corner-tr,.corner-bl,.corner-br{position:absolute;width:20px;height:20px}
+.corner-tl{top:0;left:0;border-top:2px solid var(--cyan);border-left:2px solid var(--cyan)}
+.corner-tr{top:0;right:0;border-top:2px solid var(--cyan);border-right:2px solid var(--cyan)}
+.corner-bl{bottom:0;left:0;border-bottom:2px solid var(--cyan);border-left:2px solid var(--cyan)}
+.corner-br{bottom:0;right:0;border-bottom:2px solid var(--cyan);border-right:2px solid var(--cyan)}
+
+/* ===== SECTION ===== */
+.section{padding:80px 40px;position:relative;z-index:1}
+.section-header{margin-bottom:50px}
+.section-tag{font-family:var(--font-mono);font-size:11px;color:var(--cyan);letter-spacing:3px;margin-bottom:10px}
+.section-title{font-size:clamp(28px,4vw,42px);color:var(--text-bright);font-weight:700}
+.section-title span{color:var(--cyan)}
+.section-line{width:60px;height:2px;background:linear-gradient(90deg,var(--cyan),transparent);margin-top:12px}
+
+/* ===== PRODUCT GRID ===== */
+.products-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:24px}
+.product-card{background:var(--surface);border:1px solid var(--border);position:relative;overflow:hidden;cursor:pointer;transition:all 0.3s;group}
+.product-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--cyan),transparent);transform:translateX(-100%);transition:transform 0.5s}
+.product-card:hover::before{transform:translateX(100%)}
+.product-card:hover{border-color:rgba(0,229,204,0.4);transform:translateY(-4px);box-shadow:0 20px 40px rgba(0,0,0,0.5),0 0 30px rgba(0,229,204,0.08)}
+.product-img{width:100%;height:240px;object-fit:cover;background:var(--bg3)}
+.product-img-placeholder{width:100%;height:240px;background:linear-gradient(135deg,var(--bg3),var(--surface2));display:flex;align-items:center;justify-content:center;font-family:var(--font-display);font-size:24px;color:var(--cyan);opacity:0.3}
+.product-badge{position:absolute;top:16px;right:16px}
+.product-body{padding:20px}
+.product-category{font-family:var(--font-mono);font-size:10px;color:var(--text-dim);letter-spacing:2px;text-transform:uppercase;margin-bottom:6px}
+.product-name{font-family:var(--font-display);font-size:18px;font-weight:700;color:var(--text-bright);margin-bottom:6px;letter-spacing:1px}
+.product-desc{font-size:13px;color:var(--text-dim);line-height:1.5;margin-bottom:16px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.product-price{display:flex;align-items:center;gap:10px;margin-bottom:16px}
+.price-main{font-family:var(--font-display);font-size:22px;color:var(--cyan);font-weight:700}
+.price-old{font-family:var(--font-mono);font-size:14px;color:var(--text-dim);text-decoration:line-through}
+.product-footer{display:flex;gap:10px}
+.stock-low{font-family:var(--font-mono);font-size:10px;color:var(--red);letter-spacing:1px}
+
+/* ===== PRODUCT DETAIL ===== */
+.product-detail{min-height:100vh;padding-top:100px;padding:100px 40px 60px}
+.product-detail-inner{display:grid;grid-template-columns:1fr 1fr;gap:60px;max-width:1200px;margin:0 auto}
+.product-images{display:grid;grid-template-rows:auto 1fr;gap:12px}
+.product-main-img{width:100%;aspect-ratio:1;object-fit:cover;background:var(--surface);border:1px solid var(--border)}
+.product-thumbs{display:flex;gap:8px}
+.product-thumb{width:80px;height:80px;object-fit:cover;border:1px solid var(--border);cursor:pointer;opacity:0.6;transition:all 0.2s}
+.product-thumb:hover,.product-thumb.active{opacity:1;border-color:var(--cyan)}
+.product-info{padding:20px 0}
+.product-info-name{font-size:clamp(32px,4vw,52px);font-weight:900;color:var(--text-bright);line-height:1;margin-bottom:6px}
+.product-info-edition{font-family:var(--font-mono);font-size:14px;color:var(--cyan);letter-spacing:2px;margin-bottom:20px}
+.product-info-price{font-family:var(--font-display);font-size:38px;color:var(--cyan);font-weight:700;margin-bottom:20px}
+.product-specs{background:var(--bg2);border:1px solid var(--border);padding:20px;margin:24px 0}
+.specs-title{font-family:var(--font-mono);font-size:12px;color:var(--cyan);letter-spacing:3px;margin-bottom:16px}
+.spec-row{display:flex;gap:12px;font-family:var(--font-mono);font-size:12px;margin-bottom:8px}
+.spec-key{color:var(--gold);min-width:40px}
+.spec-val{color:var(--text)}
+.qty-selector{display:flex;align-items:center;gap:0;margin:20px 0;border:1px solid var(--border);width:fit-content}
+.qty-btn{background:none;border:none;color:var(--cyan);width:40px;height:40px;cursor:pointer;font-size:18px;font-family:var(--font-mono);transition:background 0.2s}
+.qty-btn:hover{background:rgba(0,229,204,0.1)}
+.qty-val{width:50px;text-align:center;font-family:var(--font-mono);font-size:16px;color:var(--text-bright);border:none;background:none;outline:none;pointer-events:none}
+.product-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:24px}
+
+/* ===== CART SIDEBAR ===== */
+.cart-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:2000;display:flex;justify-content:flex-end}
+.cart-sidebar{width:400px;background:var(--bg2);border-left:1px solid var(--border);height:100%;display:flex;flex-direction:column;overflow:hidden}
+.cart-header{padding:24px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center}
+.cart-title{font-family:var(--font-display);font-size:18px;letter-spacing:2px;color:var(--text-bright)}
+.cart-close{background:none;border:none;color:var(--text-dim);cursor:pointer;font-size:24px;transition:color 0.2s}
+.cart-close:hover{color:var(--red)}
+.cart-items{flex:1;overflow-y:auto;padding:16px}
+.cart-item{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--border)}
+.cart-item-img{width:70px;height:70px;object-fit:cover;background:var(--surface);border:1px solid var(--border)}
+.cart-item-info{flex:1}
+.cart-item-name{font-family:var(--font-display);font-size:13px;color:var(--text-bright);margin-bottom:4px}
+.cart-item-price{font-family:var(--font-mono);font-size:14px;color:var(--cyan)}
+.cart-item-qty{display:flex;align-items:center;gap:8px;margin-top:8px;font-family:var(--font-mono);font-size:12px}
+.cart-qty-btn{background:none;border:1px solid var(--border);color:var(--text-dim);width:24px;height:24px;cursor:pointer;transition:all 0.2s}
+.cart-qty-btn:hover{border-color:var(--cyan);color:var(--cyan)}
+.cart-footer{padding:20px;border-top:1px solid var(--border)}
+.cart-total{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;font-family:var(--font-mono)}
+.cart-total-label{color:var(--text-dim);font-size:12px;letter-spacing:2px}
+.cart-total-val{font-size:22px;color:var(--cyan);font-family:var(--font-display);font-weight:700}
+.cart-empty{text-align:center;padding:60px 20px;color:var(--text-dim);font-family:var(--font-mono);font-size:13px}
+.cart-empty-icon{font-size:48px;margin-bottom:16px;opacity:0.3}
+
+/* ===== CHECKOUT ===== */
+.checkout-grid{display:grid;grid-template-columns:1fr 400px;gap:40px;max-width:1100px;margin:0 auto}
+.form-group{margin-bottom:16px}
+.form-label{font-family:var(--font-mono);font-size:11px;color:var(--cyan);letter-spacing:2px;display:block;margin-bottom:6px}
+.form-grid-2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.order-summary{background:var(--surface);border:1px solid var(--border);padding:24px;height:fit-content;position:sticky;top:100px}
+
+/* ===== ADMIN DASHBOARD ===== */
+.admin-layout{display:flex;min-height:100vh;padding-top:100px}
+.admin-sidebar{width:240px;background:var(--bg2);border-right:1px solid var(--border);padding:20px 0;position:sticky;top:100px;height:calc(100vh - 100px);overflow-y:auto;flex-shrink:0}
+.admin-nav-item{display:flex;align-items:center;gap:12px;padding:12px 20px;cursor:pointer;font-family:var(--font-mono);font-size:12px;letter-spacing:1px;color:var(--text-dim);transition:all 0.2s;border-left:2px solid transparent;text-transform:uppercase}
+.admin-nav-item:hover{color:var(--cyan);background:rgba(0,229,204,0.05)}
+.admin-nav-item.active{color:var(--cyan);border-left-color:var(--cyan);background:rgba(0,229,204,0.07)}
+.admin-nav-icon{font-size:16px;width:20px;text-align:center}
+.admin-main{flex:1;padding:30px;overflow-y:auto}
+.admin-section-title{font-family:var(--font-display);font-size:22px;color:var(--text-bright);margin-bottom:24px;letter-spacing:2px;display:flex;align-items:center;gap:12px}
+.admin-section-title::after{content:'';flex:1;height:1px;background:var(--border)}
+
+/* Stats Cards */
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:30px}
+.stat-card{background:var(--surface);border:1px solid var(--border);padding:20px;position:relative;overflow:hidden}
+.stat-card::after{content:'';position:absolute;bottom:0;left:0;right:0;height:2px}
+.stat-card.cyan::after{background:linear-gradient(90deg,transparent,var(--cyan),transparent)}
+.stat-card.gold::after{background:linear-gradient(90deg,transparent,var(--gold),transparent)}
+.stat-card.green::after{background:linear-gradient(90deg,transparent,var(--green),transparent)}
+.stat-card.red::after{background:linear-gradient(90deg,transparent,var(--red),transparent)}
+.stat-icon{font-size:28px;margin-bottom:12px;opacity:0.7}
+.stat-val{font-family:var(--font-display);font-size:28px;font-weight:700;color:var(--text-bright)}
+.stat-label{font-family:var(--font-mono);font-size:11px;color:var(--text-dim);letter-spacing:2px;margin-top:4px}
+
+/* Table */
+.cyber-table{width:100%;border-collapse:collapse;font-size:13px}
+.cyber-table th{background:var(--bg2);font-family:var(--font-mono);font-size:10px;letter-spacing:2px;color:var(--cyan);padding:12px 16px;text-align:left;border-bottom:1px solid var(--border);text-transform:uppercase}
+.cyber-table td{padding:12px 16px;border-bottom:1px solid rgba(0,229,204,0.05);color:var(--text);font-family:var(--font-mono);font-size:12px;vertical-align:middle}
+.cyber-table tr:hover td{background:rgba(0,229,204,0.02)}
+.table-actions{display:flex;gap:8px}
+
+/* Modal */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.85);z-index:3000;display:flex;align-items:center;justify-content:center;padding:20px}
+.modal{background:var(--bg2);border:1px solid var(--border);width:100%;max-width:600px;max-height:90vh;overflow-y:auto;position:relative}
+.modal::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--cyan),var(--gold),var(--cyan))}
+.modal-header{padding:24px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center}
+.modal-title{font-family:var(--font-display);font-size:18px;letter-spacing:2px;color:var(--text-bright)}
+.modal-body{padding:24px}
+.modal-footer{padding:16px 24px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:12px}
+
+/* Chart bar */
+.bar-chart{display:flex;align-items:flex-end;gap:8px;height:150px;padding:10px 0}
+.bar{flex:1;background:linear-gradient(180deg,var(--cyan),var(--cyan-dim));opacity:0.7;min-height:4px;transition:all 0.3s;cursor:pointer;position:relative}
+.bar:hover{opacity:1}
+.bar-label{font-family:var(--font-mono);font-size:9px;color:var(--text-dim);text-align:center;margin-top:4px;letter-spacing:1px}
+.bar-val{position:absolute;top:-18px;left:50%;transform:translateX(-50%);font-family:var(--font-mono);font-size:9px;color:var(--cyan);white-space:nowrap}
+
+/* Status badges */
+.status-badge{font-family:var(--font-mono);font-size:10px;padding:3px 10px;letter-spacing:1px;text-transform:uppercase;border:1px solid}
+.status-pending{color:#ffa500;border-color:#ffa500;background:rgba(255,165,0,0.1)}
+.status-processing{color:var(--cyan);border-color:var(--cyan);background:rgba(0,229,204,0.1)}
+.status-completed{color:var(--green);border-color:var(--green);background:rgba(0,255,136,0.1)}
+.status-cancelled{color:var(--red);border-color:var(--red);background:rgba(255,58,92,0.1)}
+
+/* Toast */
+.toast-container{position:fixed;top:80px;right:20px;z-index:5000;display:flex;flex-direction:column;gap:10px}
+.toast{background:var(--surface2);border:1px solid var(--border);padding:14px 20px;font-family:var(--font-mono);font-size:12px;letter-spacing:1px;animation:slideIn 0.3s ease;display:flex;align-items:center;gap:10px;min-width:280px}
+.toast.success{border-left:3px solid var(--green);color:var(--green)}
+.toast.error{border-left:3px solid var(--red);color:var(--red)}
+.toast.info{border-left:3px solid var(--cyan);color:var(--cyan)}
+@keyframes slideIn{from{transform:translateX(100%);opacity:0}to{transform:translateX(0);opacity:1}}
+
+/* Footer */
+.footer{background:var(--bg2);border-top:1px solid var(--border);padding:60px 40px 30px;position:relative;z-index:1}
+.footer-grid{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:40px;margin-bottom:40px}
+.footer-brand{font-family:var(--font-display);font-size:24px;font-weight:900;color:var(--text-bright);letter-spacing:3px;margin-bottom:12px}
+.footer-brand span{color:var(--cyan)}
+.footer-tagline{font-family:var(--font-mono);font-size:11px;color:var(--text-dim);letter-spacing:2px}
+.footer-col-title{font-family:var(--font-mono);font-size:11px;letter-spacing:3px;color:var(--cyan);margin-bottom:16px;text-transform:uppercase}
+.footer-link{font-size:13px;color:var(--text-dim);display:block;margin-bottom:8px;cursor:pointer;transition:color 0.2s;font-family:var(--font-mono)}
+.footer-link:hover{color:var(--cyan)}
+.footer-bottom{border-top:1px solid var(--border);padding-top:20px;display:flex;justify-content:space-between;align-items:center;font-family:var(--font-mono);font-size:11px;color:var(--text-dim)}
+
+/* Loading */
+.loading-screen{position:fixed;inset:0;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:9999}
+.loading-logo{font-family:var(--font-display);font-size:36px;font-weight:900;color:var(--text-bright);letter-spacing:4px;margin-bottom:24px}
+.loading-logo span{color:var(--cyan)}
+.loading-bar-track{width:300px;height:2px;background:var(--border);overflow:hidden}
+.loading-bar-fill{height:100%;background:linear-gradient(90deg,var(--cyan),var(--gold));animation:loadbar 1.5s ease-in-out forwards}
+@keyframes loadbar{from{width:0}to{width:100%}}
+.loading-text{font-family:var(--font-mono);font-size:11px;color:var(--text-dim);letter-spacing:3px;margin-top:12px;animation:blink 1s step-end infinite}
+@keyframes blink{50%{opacity:0}}
+
+/* Misc */
+.page-enter{animation:pageEnter 0.4s ease}
+@keyframes pageEnter{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.divider{border:none;border-top:1px solid var(--border);margin:30px 0}
+.empty-state{text-align:center;padding:80px 20px;font-family:var(--font-mono);color:var(--text-dim)}
+.empty-icon{font-size:48px;margin-bottom:20px;opacity:0.3}
+.tag-glitch{display:inline-block;position:relative}
+.tag-glitch::before{content:'[';color:var(--cyan);margin-right:4px}
+.tag-glitch::after{content:']';color:var(--cyan);margin-left:4px}
+
+@media(max-width:768px){
+  .nav-links{display:none}
+  .nav-inner{padding:0 20px}
+  .section{padding:60px 20px}
+  .hero-stats{gap:30px}
+  .products-grid{grid-template-columns:1fr 1fr}
+  .product-detail-inner{grid-template-columns:1fr}
+  .checkout-grid{grid-template-columns:1fr}
+  .stats-grid{grid-template-columns:1fr 1fr}
+  .admin-sidebar{width:60px}
+  .admin-nav-item span{display:none}
+  .footer-grid{grid-template-columns:1fr 1fr}
+  .cart-sidebar{width:100%}
+}
+</style>
+</head>
+<body class="scanlines">
+<div id="root"></div>
+
+<script type="text/babel">
+const { useState, useEffect, useContext, createContext, useCallback, useRef } = React;
+
+// ============ CONFIG ============
+const API = 'http://localhost:3001/api';
+
+// ============ CONTEXTS ============
+const AppContext = createContext();
+const ToastContext = createContext();
+
+// ============ TOAST ============
+function ToastProvider({ children }) {
+  const [toasts, setToasts] = useState([]);
+  const show = useCallback((msg, type = 'info') => {
+    const id = Date.now();
+    setToasts(t => [...t, { id, msg, type }]);
+    setTimeout(() => setToasts(t => t.filter(x => x.id !== id)), 3500);
+  }, []);
+  return (
+    <ToastContext.Provider value={show}>
+      {children}
+      <div className="toast-container">
+        {toasts.map(t => (
+          <div key={t.id} className={`toast ${t.type}`}>
+            <span>{t.type === 'success' ? '✓' : t.type === 'error' ? '✗' : '◈'}</span>
+            {t.msg}
+          </div>
+        ))}
+      </div>
+    </ToastContext.Provider>
+  );
+}
+
+// ============ APP PROVIDER ============
+function AppProvider({ children }) {
+  const [user, setUser] = useState(() => {
+    const stored = localStorage.getItem('cypher_user');
+    return stored ? JSON.parse(stored) : null;
+  });
+  const [token, setToken] = useState(() => localStorage.getItem('cypher_token') || null);
+  const [cart, setCart] = useState(() => {
+    const stored = localStorage.getItem('cypher_cart');
+    return stored ? JSON.parse(stored) : [];
+  });
+  const [cartOpen, setCartOpen] = useState(false);
+  const [page, setPage] = useState('home');
+  const [pageData, setPageData] = useState(null);
+
+  useEffect(() => {
+    localStorage.setItem('cypher_cart', JSON.stringify(cart));
+  }, [cart]);
+
+  const login = (userData, tokenData) => {
+    setUser(userData);
+    setToken(tokenData);
+    localStorage.setItem('cypher_user', JSON.stringify(userData));
+    localStorage.setItem('cypher_token', tokenData);
+  };
+
+  const logout = () => {
+    setUser(null);
+    setToken(null);
+    localStorage.removeItem('cypher_user');
+    localStorage.removeItem('cypher_token');
+    navigate('home');
+  };
+
+  const addToCart = (product, qty = 1) => {
+    setCart(prev => {
+      const existing = prev.find(i => i.id === product.id);
+      if (existing) return prev.map(i => i.id === product.id ? { ...i, qty: i.qty + qty } : i);
+      return [...prev, { ...product, qty }];
+    });
+  };
+
+  const removeFromCart = (id) => setCart(prev => prev.filter(i => i.id !== id));
+  const updateCartQty = (id, qty) => {
+    if (qty <= 0) return removeFromCart(id);
+    setCart(prev => prev.map(i => i.id === id ? { ...i, qty } : i));
+  };
+  const clearCart = () => setCart([]);
+  const cartTotal = cart.reduce((s, i) => s + ((i.sale_price || i.price) * i.qty), 0);
+  const cartCount = cart.reduce((s, i) => s + i.qty, 0);
+
+  const navigate = (p, data = null) => {
+    setPage(p);
+    setPageData(data);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const authHeaders = { headers: { Authorization: `Bearer ${token}` } };
+
+  return (
+    <AppContext.Provider value={{
+      user, token, login, logout,
+      cart, addToCart, removeFromCart, updateCartQty, clearCart, cartTotal, cartCount,
+      cartOpen, setCartOpen,
+      page, pageData, navigate,
+      authHeaders
+    }}>
+      {children}
+    </AppContext.Provider>
+  );
+}
+
+// ============ ICONS (inline SVG) ============
+const Icon = ({ name, size = 18 }) => {
+  const icons = {
+    cart: <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>,
+    user: <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>,
+    search: <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>,
+    x: <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M18 6 6 18M6 6l12 12"/></svg>,
+    plus: <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M12 5v14M5 12h14"/></svg>,
+    minus: <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M5 12h14"/></svg>,
+    trash: <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>,
+    edit: <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>,
+    grid: <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>,
+    package: <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M12.89 1.45l8 4A2 2 0 0 1 22 7.24v9.53a2 2 0 0 1-1.11 1.79l-8 4a2 2 0 0 1-1.79 0l-8-4a2 2 0 0 1-1.1-1.8V7.24a2 2 0 0 1 1.11-1.79l8-4a2 2 0 0 1 1.78 0z"/><polyline points="2.32 6.16 12 11 21.68 6.16"/><line x1="12" y1="22.76" x2="12" y2="11"/></svg>,
+    orders: <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>,
+    users: <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>,
+    settings: <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>,
+    dashboard: <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>,
+    chart: <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>,
+    home: <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>,
+    arrow: <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>,
+    check: <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polyline points="20 6 9 17 4 12"/></svg>,
+    eye: <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>,
+  };
+  return icons[name] || null;
+};
+
+// ============ NAVBAR ============
+function Navbar() {
+  const { cartCount, setCartOpen, navigate, page, user, logout } = useContext(AppContext);
+  return (
+    <nav className="navbar">
+      <div className="nav-ticker">/// DECRYPTING YOUR SCENT PROFILE /// SYSTEM ONLINE /// NEW COLLECTION LOADED //</div>
+      <div className="nav-inner">
+        <div className="nav-logo" onClick={() => navigate('home')}>ION <span>CYPHER</span></div>
+        <ul className="nav-links">
+          {['home','shop','collections','about'].map(p => (
+            <li key={p}><span className={`nav-link ${page===p?'active':''}`} onClick={() => navigate(p)}>{p}</span></li>
+          ))}
+          {user?.role === 'admin' && (
+            <li><span className={`nav-link ${page==='admin'?'active':''}`} onClick={() => navigate('admin')} style={{color:'var(--gold)'}}>ADMIN</span></li>
+          )}
+        </ul>
+        <div className="nav-actions">
+          <button className="nav-icon-btn" onClick={() => navigate('shop')}><Icon name="search" /></button>
+          {user ? (
+            <button className="nav-icon-btn" onClick={logout} title="Logout"><Icon name="user" /></button>
+          ) : (
+            <button className="nav-icon-btn" onClick={() => navigate('login')}><Icon name="user" /></button>
+          )}
+          <button className="nav-icon-btn" onClick={() => setCartOpen(true)} style={{position:'relative'}}>
+            <Icon name="cart" />
+            {cartCount > 0 && <span className="cart-count">{cartCount}</span>}
+          </button>
+        </div>
+      </div>
+    </nav>
+  );
+}
+
+// ============ CART SIDEBAR ============
+function CartSidebar() {
+  const { cart, cartOpen, setCartOpen, updateCartQty, removeFromCart, cartTotal, navigate } = useContext(AppContext);
+  if (!cartOpen) return null;
+  return (
+    <div className="cart-overlay" onClick={(e) => e.target === e.currentTarget && setCartOpen(false)}>
+      <div className="cart-sidebar">
+        <div className="cart-header">
+          <div className="cart-title">CART_BUFFER</div>
+          <button className="cart-close" onClick={() => setCartOpen(false)}><Icon name="x" /></button>
+        </div>
+        <div className="cart-items">
+          {cart.length === 0 ? (
+            <div className="cart-empty">
+              <div className="cart-empty-icon">🛒</div>
+              <div>CART EMPTY</div>
+              <div style={{marginTop:8,color:'var(--text-dim)',fontSize:11}}>No items in buffer</div>
+            </div>
+          ) : cart.map(item => (
+            <div key={item.id} className="cart-item">
+              <div className="cart-item-img" style={{background:'var(--surface)',display:'flex',alignItems:'center',justifyContent:'center',color:'var(--cyan)',fontSize:12,fontFamily:'var(--font-mono)'}}>
+                {item.image ? <img src={item.image} style={{width:'100%',height:'100%',objectFit:'cover'}} alt="" /> : item.name.slice(0,3)}
+              </div>
+              <div className="cart-item-info">
+                <div className="cart-item-name">{item.name}</div>
+                <div className="cart-item-price">${((item.sale_price || item.price) * item.qty).toFixed(2)}</div>
+                <div className="cart-item-qty">
+                  <button className="cart-qty-btn" onClick={() => updateCartQty(item.id, item.qty - 1)}>−</button>
+                  <span>{item.qty}</span>
+                  <button className="cart-qty-btn" onClick={() => updateCartQty(item.id, item.qty + 1)}>+</button>
+                  <button className="cart-qty-btn" onClick={() => removeFromCart(item.id)} style={{marginLeft:8,color:'var(--red)',borderColor:'var(--red)'}}>✕</button>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+        {cart.length > 0 && (
+          <div className="cart-footer">
+            <div className="cart-total">
+              <span className="cart-total-label">TOTAL</span>
+              <span className="cart-total-val">${cartTotal.toFixed(2)}</span>
+            </div>
+            <button className="btn-primary" style={{width:'100%'}} onClick={() => { setCartOpen(false); navigate('checkout'); }}>
+              PROCEED TO CHECKOUT
+            </button>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+// ============ HOME PAGE ============
+function HomePage() {
+  const { navigate } = useContext(AppContext);
+  const [products, setProducts] = useState([]);
+  const [settings, setSettings] = useState({});
+
+  useEffect(() => {
+    axios.get(`${API}/products?featured=1`).then(r => setProducts(r.data)).catch(() => {});
+    axios.get(`${API}/settings`).then(r => setSettings(r.data)).catch(() => {});
+  }, []);
+
+  return (
+    <div className="page-enter">
+      {/* HERO */}
+      <section className="hero">
+        <div className="hero-bg"></div>
+        <div className="hero-grid"></div>
+        <div className="hero-content">
+          <div className="corner-tl"></div><div className="corner-tr"></div>
+          <div className="corner-bl"></div><div className="corner-br"></div>
+          <div className="hero-tag">/// SYSTEM ONLINE /// V.2.0 ///</div>
+          <h1 className="hero-title">ION<br/><span>CYPHER</span></h1>
+          <p className="hero-sub">{settings.store_tagline || 'DEFINE YOUR PRESENCE'}</p>
+          <div className="hero-cta">
+            <button className="btn-primary" onClick={() => navigate('shop')} style={{fontSize:14,padding:'14px 36px',letterSpacing:3}}>
+              ACCESS COLLECTION
+            </button>
+            <button className="btn-gold" onClick={() => navigate('about')} style={{fontSize:13,padding:'14px 28px'}}>
+              DECRYPT MORE
+            </button>
+          </div>
+          <div className="hero-stats">
+            <div className="hero-stat"><div className="hero-stat-val">6+</div><div className="hero-stat-lab">EDITIONS</div></div>
+            <div className="hero-stat"><div className="hero-stat-val">99%</div><div className="hero-stat-lab">SATISFACTION</div></div>
+            <div className="hero-stat"><div className="hero-stat-val">∞</div><div className="hero-stat-lab">PERSISTENCE</div></div>
+          </div>
+        </div>
+      </section>
+
+      {/* FEATURED */}
+      <section className="section">
+        <div className="section-header">
+          <div className="section-tag">// FEATURED MODULES</div>
+          <h2 className="section-title">SIGNATURE <span>COLLECTION</span></h2>
+          <div className="section-line"></div>
+        </div>
+        <div className="products-grid">
+          {products.map(p => <ProductCard key={p.id} product={p} />)}
+        </div>
+        <div style={{textAlign:'center',marginTop:40}}>
+          <button className="btn-primary" onClick={() => navigate('shop')}>VIEW ALL PRODUCTS <Icon name="arrow" size={14} /></button>
+        </div>
+      </section>
+
+      {/* FEATURES */}
+      <section className="section" style={{background:'var(--bg2)',borderTop:'1px solid var(--border)',borderBottom:'1px solid var(--border)'}}>
+        <div style={{display:'grid',gridTemplateColumns:'repeat(3,1fr)',gap:30,maxWidth:900,margin:'0 auto',textAlign:'center'}}>
+          {[
+            { icon:'⚡', title:'TECH-GRADE SCENTS', desc:'Each fragrance engineered like code — precise, layered, powerful' },
+            { icon:'🔒', title:'ENCRYPTED FORMULA', desc:'Proprietary blends locked in our secure scent vault' },
+            { icon:'🚀', title:'RAPID DEPLOYMENT', desc:'Fast shipping — get your package before the next release' },
+          ].map((f,i) => (
+            <div key={i} className="card-cyber" style={{padding:30}}>
+              <div style={{fontSize:36,marginBottom:16}}>{f.icon}</div>
+              <div style={{fontFamily:'var(--font-display)',fontSize:14,color:'var(--cyan)',letterSpacing:2,marginBottom:10}}>{f.title}</div>
+              <div style={{fontSize:13,color:'var(--text-dim)',lineHeight:1.6}}>{f.desc}</div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <Footer />
+    </div>
+  );
+}
+
+// ============ PRODUCT CARD ============
+function ProductCard({ product }) {
+  const { navigate, addToCart } = useContext(AppContext);
+  const toast = useContext(ToastContext);
+  const badgeClass = { FEATURED:'badge-cyan', SALE:'badge-red', NEW:'badge-green', PREMIUM:'badge-gold', HOT:'badge-red' };
+
+  return (
+    <div className="product-card" onClick={() => navigate('product', product)}>
+      <div style={{position:'relative'}}>
+        {product.image
+          ? <img src={product.image} className="product-img" alt={product.name} />
+          : <div className="product-img-placeholder">{product.name.slice(0,3)}</div>
+        }
+        {product.badge && (
+          <div className="product-badge">
+            <span className={`badge ${badgeClass[product.badge] || 'badge-cyan'}`}>{product.badge}</span>
+          </div>
+        )}
+      </div>
+      <div className="product-body">
+        <div className="product-category">{product.category}</div>
+        <div className="product-name">{product.name}</div>
+        <div className="product-desc">{product.description}</div>
+        <div className="product-price">
+          <span className="price-main">${(product.sale_price || product.price).toFixed(2)}</span>
+          {product.sale_price && <span className="price-old">${product.price.toFixed(2)}</span>}
+        </div>
+        {product.stock < 10 && product.stock > 0 && (
+          <div className="stock-low">⚠ LOW STOCK: {product.stock} LEFT</div>
+        )}
+        <div className="product-footer" onClick={e => e.stopPropagation()}>
+          <button className="btn-primary" style={{flex:1,fontSize:11,padding:'8px 16px'}}
+            onClick={() => { addToCart(product); toast('Added to cart', 'success'); }}>
+            ADD TO CART
+          </button>
+          <button className="btn-ghost" onClick={() => navigate('product', product)}>
+            <Icon name="eye" size={14} />
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ============ SHOP PAGE ============
+function ShopPage() {
+  const [products, setProducts] = useState([]);
+  const [categories, setCategories] = useState([]);
+  const [filter, setFilter] = useState({ category: '', search: '' });
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    Promise.all([
+      axios.get(`${API}/products`),
+      axios.get(`${API}/categories`)
+    ]).then(([pr, cr]) => {
+      setProducts(pr.data);
+      setCategories(cr.data);
+      setLoading(false);
+    }).catch(() => setLoading(false));
+  }, []);
+
+  const filtered = products.filter(p => {
+    if (filter.category && p.category !== filter.category) return false;
+    if (filter.search && !p.name.toLowerCase().includes(filter.search.toLowerCase())) return false;
+    return true;
+  });
+
+  return (
+    <div className="page-enter" style={{paddingTop:100,minHeight:'100vh'}}>
+      <div className="section">
+        <div className="section-header">
+          <div className="section-tag">// PRODUCT DATABASE</div>
+          <h2 className="section-title">ALL <span>FRAGRANCES</span></h2>
+          <div className="section-line"></div>
+        </div>
+        {/* Filters */}
+        <div style={{display:'flex',gap:16,marginBottom:30,flexWrap:'wrap',alignItems:'center'}}>
+          <input className="input-cyber" placeholder="SEARCH FRAGRANCES..." style={{maxWidth:280}}
+            value={filter.search} onChange={e => setFilter(f => ({...f, search: e.target.value}))} />
+          <select className="input-cyber" style={{maxWidth:200}} value={filter.category}
+            onChange={e => setFilter(f => ({...f, category: e.target.value}))}>
+            <option value="">ALL CATEGORIES</option>
+            {categories.map(c => <option key={c.category} value={c.category}>{c.category?.toUpperCase()} ({c.count})</option>)}
+          </select>
+          {filter.category && <button className="btn-ghost" onClick={() => setFilter({category:'',search:''})}>CLEAR FILTERS</button>}
+          <span style={{fontFamily:'var(--font-mono)',fontSize:11,color:'var(--text-dim)',marginLeft:'auto'}}>
+            {filtered.length} RESULTS
+          </span>
+        </div>
+        {loading ? (
+          <div className="empty-state"><div style={{fontFamily:'var(--font-mono)',color:'var(--cyan)'}}>LOADING DATABASE...</div></div>
+        ) : (
+          <div className="products-grid">
+            {filtered.map(p => <ProductCard key={p.id} product={p} />)}
+          </div>
+        )}
+        {!loading && filtered.length === 0 && (
+          <div className="empty-state">
+            <div className="empty-icon">🔍</div>
+            <div>NO RESULTS FOUND</div>
+          </div>
+        )}
+      </div>
+      <Footer />
+    </div>
+  );
+}
+
+// ============ PRODUCT DETAIL ============
+function ProductDetailPage() {
+  const { pageData: product, addToCart, navigate } = useContext(AppContext);
+  const toast = useContext(ToastContext);
+  const [qty, setQty] = useState(1);
+  if (!product) return <div>Product not found</div>;
+
+  const specs = typeof product.specs === 'string' ? JSON.parse(product.specs || '{}') : (product.specs || {});
+  const finalPrice = product.sale_price || product.price;
+
+  return (
+    <div className="page-enter" style={{paddingTop:100,minHeight:'100vh'}}>
+      <div className="product-detail">
+        <button className="btn-ghost" onClick={() => navigate('shop')} style={{marginBottom:30}}>← BACK TO SHOP</button>
+        <div className="product-detail-inner">
+          {/* Images */}
+          <div>
+            <div style={{position:'relative'}}>
+              {product.image
+                ? <img src={product.image} style={{width:'100%',maxHeight:500,objectFit:'cover',border:'1px solid var(--border)'}} alt={product.name} />
+                : <div style={{width:'100%',height:400,background:'var(--surface)',display:'flex',alignItems:'center',justifyContent:'center',border:'1px solid var(--border)',fontFamily:'var(--font-display)',fontSize:48,color:'var(--cyan)',opacity:0.3}}>{product.name.slice(0,3)}</div>
+              }
+              {product.badge && <div style={{position:'absolute',top:16,left:16}}><span className={`badge badge-cyan`}>{product.badge}</span></div>}
+            </div>
+          </div>
+          {/* Info */}
+          <div className="product-info">
+            <div style={{fontFamily:'var(--font-mono)',fontSize:11,color:'var(--text-dim)',letterSpacing:3,marginBottom:8}}>{product.category?.toUpperCase()}</div>
+            <div className="product-info-name">{product.name}</div>
+            <div className="product-info-edition mono" style={{fontSize:14,color:'var(--cyan)',letterSpacing:2,marginBottom:16}}>Hacker Edition [V.1.0]</div>
+            <div style={{display:'flex',alignItems:'center',gap:16,marginBottom:20}}>
+              <div className="product-info-price">${finalPrice.toFixed(2)}</div>
+              {product.sale_price && <div style={{fontFamily:'var(--font-mono)',fontSize:16,color:'var(--text-dim)',textDecoration:'line-through'}}>${product.price.toFixed(2)}</div>}
+            </div>
+            <p style={{color:'var(--text)',lineHeight:1.7,marginBottom:20,fontSize:14}}>{product.description}</p>
+
+            {Object.keys(specs).length > 0 && (
+              <div className="product-specs">
+                <div className="specs-title">// SYSTEM SPECIFICATIONS:</div>
+                {Object.entries(specs).map(([k,v]) => (
+                  <div key={k} className="spec-row">
+                    <span className="spec-key">{k}:</span>
+                    <span className="spec-val">{v}</span>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            <div className="qty-selector">
+              <button className="qty-btn" onClick={() => setQty(q => Math.max(1,q-1))}>−</button>
+              <span className="qty-val">{qty}</span>
+              <button className="qty-btn" onClick={() => setQty(q => Math.min(product.stock||99,q+1))}>+</button>
+            </div>
+            {product.stock < 10 && product.stock > 0 && (
+              <div style={{fontFamily:'var(--font-mono)',fontSize:11,color:'var(--red)',marginBottom:12}}>⚠ ONLY {product.stock} UNITS REMAINING</div>
+            )}
+            <div className="product-actions">
+              <button className="btn-primary" style={{flex:2,fontSize:13,padding:'14px 24px'}}
+                onClick={() => { addToCart(product, qty); toast('Added to cart', 'success'); }}>
+                ADD TO CART
+              </button>
+              <button className="btn-gold" style={{flex:1,fontSize:12,padding:'14px 16px'}}
+                onClick={() => { addToCart(product, qty); navigate('checkout'); }}>
+                BUY NOW
+              </button>
+            </div>
+            <div style={{display:'flex',gap:20,marginTop:20,paddingTop:20,borderTop:'1px solid var(--border)'}}>
+              {['FREE SHIPPING','SECURE PAYMENT','30-DAY RETURNS'].map(f => (
+                <div key={f} style={{fontFamily:'var(--font-mono)',fontSize:10,color:'var(--text-dim)',letterSpacing:1,display:'flex',alignItems:'center',gap:6}}>
+                  <span style={{color:'var(--green)'}}>✓</span>{f}
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+      <Footer />
+    </div>
+  );
+}
+
+// ============ CHECKOUT PAGE ============
+function CheckoutPage() {
+  const { cart, cartTotal, clearCart, navigate, user, token } = useContext(AppContext);
+  const toast = useContext(ToastContext);
+  const [form, setForm] = useState({ name: user?.name||'', email: user?.email||'', phone:'', address:'', city:'', payment:'cod', notes:'' });
+  const [loading, setLoading] = useState(false);
+  const [success, setSuccess] = useState(null);
+
+  if (success) return (
+    <div style={{paddingTop:100,minHeight:'100vh',display:'flex',alignItems:'center',justifyContent:'center'}}>
+      <div className="card-cyber" style={{padding:50,textAlign:'center',maxWidth:500}}>
+        <div style={{fontSize:64,marginBottom:20}}>✓</div>
+        <div style={{fontFamily:'var(--font-display)',fontSize:24,color:'var(--green)',letterSpacing:2,marginBottom:10}}>ORDER CONFIRMED</div>
+        <div style={{fontFamily:'var(--font-mono)',fontSize:12,color:'var(--text-dim)',marginBottom:8}}>ORDER ID: {success}</div>
+        <div style={{fontFamily:'var(--font-mono)',fontSize:13,color:'var(--text)',marginBottom:30}}>Your package will be dispatched within 24 hours</div>
+        <button className="btn-primary" onClick={() => { clearCart(); navigate('shop'); }}>CONTINUE SHOPPING</button>
+      </div>
+    </div>
+  );
+
+  const handleSubmit = async () => {
+    if (!form.name || !form.email) return toast('Fill required fields', 'error');
+    if (!cart.length) return toast('Cart is empty', 'error');
+    setLoading(true);
+    try {
+      const res = await axios.post(`${API}/orders`, {
+        customer_name: form.name, customer_email: form.email, customer_phone: form.phone,
+        address: form.address, city: form.city, payment_method: form.payment, notes: form.notes,
+        user_id: user?.id || null,
+        items: cart.map(i => ({ product_id: i.id, product_name: i.name, price: i.sale_price || i.price, quantity: i.qty }))
+      });
+      setSuccess(res.data.order_id);
+    } catch { toast('Order failed. Try again.', 'error'); }
+    setLoading(false);
+  };
+
+  return (
+    <div className="page-enter" style={{paddingTop:100,minHeight:'100vh'}}>
+      <div className="section">
+        <div className="section-header">
+          <div className="section-tag">// CHECKOUT PROTOCOL</div>
+          <h2 className="section-title">COMPLETE <span>ORDER</span></h2>
+          <div className="section-line"></div>
+        </div>
+        <div className="checkout-grid">
+          <div>
+            <div className="card-cyber" style={{padding:30,marginBottom:20}}>
+              <div style={{fontFamily:'var(--font-mono)',fontSize:12,color:'var(--cyan)',letterSpacing:2,marginBottom:20}}>// CUSTOMER INFORMATION</div>
+              <div className="form-group">
+                <label className="form-label">FULL NAME *</label>
+                <input className="input-cyber" value={form.name} onChange={e => setForm(f => ({...f, name: e.target.value}))} />
+              </div>
+              <div className="form-grid-2">
+                <div className="form-group">
+                  <label className="form-label">EMAIL *</label>
+                  <input className="input-cyber" type="email" value={form.email} onChange={e => setForm(f => ({...f, email: e.target.value}))} />
+                </div>
+                <div className="form-group">
+                  <label className="form-label">PHONE</label>
+                  <input className="input-cyber" value={form.phone} onChange={e => setForm(f => ({...f, phone: e.target.value}))} />
+                </div>
+              </div>
+              <div className="form-group">
+                <label className="form-label">ADDRESS</label>
+                <input className="input-cyber" value={form.address} onChange={e => setForm(f => ({...f, address: e.target.value}))} />
+              </div>
+              <div className="form-group">
+                <label className="form-label">CITY</label>
+                <input className="input-cyber" value={form.city} onChange={e => setForm(f => ({...f, city: e.target.value}))} />
+              </div>
+            </div>
+            <div className="card-cyber" style={{padding:30}}>
+              <div style={{fontFamily:'var(--font-mono)',fontSize:12,color:'var(--cyan)',letterSpacing:2,marginBottom:20}}>// PAYMENT METHOD</div>
+              {[['cod','CASH ON DELIVERY'],['card','CREDIT / DEBIT CARD'],['bank','BANK TRANSFER']].map(([val,label]) => (
+                <div key={val} style={{display:'flex',alignItems:'center',gap:12,padding:'12px 0',borderBottom:'1px solid var(--border)',cursor:'pointer'}} onClick={() => setForm(f => ({...f, payment: val}))}>
+                  <div style={{width:18,height:18,border:`2px solid ${form.payment===val?'var(--cyan)':'var(--border)'}`,borderRadius:'50%',display:'flex',alignItems:'center',justifyContent:'center'}}>
+                    {form.payment===val && <div style={{width:8,height:8,background:'var(--cyan)',borderRadius:'50%'}}></div>}
+                  </div>
+                  <span style={{fontFamily:'var(--font-mono)',fontSize:13,color:form.payment===val?'var(--cyan)':'var(--text-dim)'}}>{label}</span>
+                </div>
+              ))}
+              <div className="form-group" style={{marginTop:16}}>
+                <label className="form-label">ORDER NOTES</label>
+                <textarea className="input-cyber" rows={3} value={form.notes} onChange={e => setForm(f => ({...f, notes: e.target.value}))} style={{resize:'none'}} />
+              </div>
+            </div>
+          </div>
+          {/* Summary */}
+          <div className="order-summary">
+            <div style={{fontFamily:'var(--font-mono)',fontSize:12,color:'var(--cyan)',letterSpacing:2,marginBottom:20}}>// ORDER SUMMARY</div>
+            {cart.map(item => (
+              <div key={item.id} style={{display:'flex',justifyContent:'space-between',padding:'10px 0',borderBottom:'1px solid var(--border)',fontFamily:'var(--font-mono)',fontSize:12}}>
+                <span style={{color:'var(--text)'}}>{item.name} × {item.qty}</span>
+                <span style={{color:'var(--cyan)'}}>${((item.sale_price||item.price)*item.qty).toFixed(2)}</span>
+              </div>
+            ))}
+            <div style={{display:'flex',justifyContent:'space-between',padding:'16px 0',borderBottom:'1px solid var(--border)',fontFamily:'var(--font-mono)',fontSize:12}}>
+              <span style={{color:'var(--text-dim)'}}>SHIPPING</span>
+              <span style={{color:'var(--green)'}}>FREE</span>
+            </div>
+            <div style={{display:'flex',justifyContent:'space-between',padding:'16px 0',fontFamily:'var(--font-display)'}}>
+              <span style={{color:'var(--text)',fontSize:16}}>TOTAL</span>
+              <span style={{color:'var(--cyan)',fontSize:24,fontWeight:700}}>${cartTotal.toFixed(2)}</span>
+            </div>
+            <button className="btn-primary" style={{width:'100%',fontSize:13,padding:'16px',marginTop:10}} onClick={handleSubmit} disabled={loading}>
+              {loading ? 'PROCESSING...' : 'CONFIRM ORDER'}
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ============ LOGIN PAGE ============
+function LoginPage() {
+  const { login, navigate } = useContext(AppContext);
+  const toast = useContext(ToastContext);
+  const [mode, setMode] = useState('login');
+  const [form, setForm] = useState({ name:'', email:'', password:'' });
+  const [loading, setLoading] = useState(false);
+
+  const handleSubmit = async () => {
+    setLoading(true);
+    try {
+      const url = mode === 'login' ? `${API}/auth/login` : `${API}/auth/register`;
+      const res = await axios.post(url, form);
+      login(res.data.user, res.data.token);
+      toast(`Welcome, ${res.data.user.name}!`, 'success');
+      navigate(res.data.user.role === 'admin' ? 'admin' : 'home');
+    } catch (e) { toast(e.response?.data?.error || 'Error', 'error'); }
+    setLoading(false);
+  };
+
+  return (
+    <div style={{paddingTop:100,minHeight:'100vh',display:'flex',alignItems:'center',justifyContent:'center'}}>
+      <div className="card-cyber" style={{padding:40,width:'100%',maxWidth:420,position:'relative'}}>
+        <div className="corner-tl"></div><div className="corner-tr"></div>
+        <div className="corner-bl"></div><div className="corner-br"></div>
+        <div style={{textAlign:'center',marginBottom:30}}>
+          <div style={{fontFamily:'var(--font-display)',fontSize:24,fontWeight:900,color:'var(--text-bright)',letterSpacing:3}}>
+            ION <span style={{color:'var(--cyan)'}}>CYPHER</span>
+          </div>
+          <div style={{fontFamily:'var(--font-mono)',fontSize:11,color:'var(--text-dim)',letterSpacing:2,marginTop:6}}>
+            {mode === 'login' ? '// ACCESS TERMINAL' : '// REGISTER AGENT'}
+          </div>
+        </div>
+        {mode === 'register' && (
+          <div className="form-group">
+            <label className="form-label">AGENT NAME</label>
+            <input className="input-cyber" placeholder="Your name" value={form.name} onChange={e => setForm(f => ({...f, name: e.target.value}))} />
+          </div>
+        )}
+        <div className="form-group">
+          <label className="form-label">EMAIL</label>
+          <input className="input-cyber" type="email" placeholder="you@domain.com" value={form.email} onChange={e => setForm(f => ({...f, email: e.target.value}))} />
+        </div>
+        <div className="form-group">
+          <label className="form-label">PASSWORD</label>
+          <input className="input-cyber" type="password" placeholder="••••••••" value={form.password} onChange={e => setForm(f => ({...f, password: e.target.value}))} 
+            onKeyDown={e => e.key === 'Enter' && handleSubmit()} />
+        </div>
+        <button className="btn-primary" style={{width:'100%',fontSize:13,padding:'14px',marginTop:8,letterSpacing:3}} onClick={handleSubmit} disabled={loading}>
+          {loading ? 'AUTHENTICATING...' : mode === 'login' ? 'LOGIN' : 'CREATE ACCOUNT'}
+        </button>
+        <div style={{textAlign:'center',marginTop:16,fontFamily:'var(--font-mono)',fontSize:12,color:'var(--text-dim)'}}>
+          {mode === 'login' ? "Don't have an account? " : "Already registered? "}
+          <span style={{color:'var(--cyan)',cursor:'pointer'}} onClick={() => setMode(m => m==='login'?'register':'login')}>
+            {mode === 'login' ? 'REGISTER' : 'LOGIN'}
+          </span>
+        </div>
+        <div style={{marginTop:20,padding:12,background:'rgba(0,229,204,0.04)',border:'1px solid var(--border)',fontFamily:'var(--font-mono)',fontSize:11,color:'var(--text-dim)'}}>
+          <div style={{color:'var(--gold)',marginBottom:4}}>// DEMO CREDENTIALS</div>
+          admin@cypher.com / admin123
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ============ ADMIN DASHBOARD ============
+function AdminDashboard() {
+  const { user, authHeaders, navigate } = useContext(AppContext);
+  const [activeTab, setActiveTab] = useState('dashboard');
+  const toast = useContext(ToastContext);
+
+  if (!user || user.role !== 'admin') {
+    return <div style={{paddingTop:120,textAlign:'center',fontFamily:'var(--font-mono)',color:'var(--red)'}}>ACCESS DENIED — ADMIN ONLY</div>;
+  }
+
+  const navItems = [
+    { id:'dashboard', icon:'dashboard', label:'DASHBOARD' },
+    { id:'products', icon:'package', label:'PRODUCTS' },
+    { id:'orders', icon:'orders', label:'ORDERS' },
+    { id:'users', icon:'users', label:'USERS' },
+    { id:'settings', icon:'settings', label:'SETTINGS' },
+  ];
+
+  return (
+    <div className="page-enter" style={{paddingTop:100}}>
+      <div className="admin-layout">
+        <aside className="admin-sidebar">
+          <div style={{padding:'10px 20px 20px',borderBottom:'1px solid var(--border)',marginBottom:8}}>
+            <div style={{fontFamily:'var(--font-mono)',fontSize:10,color:'var(--text-dim)',letterSpacing:2}}>ADMIN TERMINAL</div>
+            <div style={{fontFamily:'var(--font-display)',fontSize:14,color:'var(--cyan)',letterSpacing:1,marginTop:4}}>{user.name}</div>
+          </div>
+          {navItems.map(item => (
+            <div key={item.id} className={`admin-nav-item ${activeTab===item.id?'active':''}`} onClick={() => setActiveTab(item.id)}>
+              <span className="admin-nav-icon"><Icon name={item.icon} size={16} /></span>
+              <span>{item.label}</span>
+            </div>
+          ))}
+          <div style={{position:'absolute',bottom:20,left:0,right:0,padding:'0 20px'}}>
+            <button className="btn-ghost" style={{width:'100%',fontSize:11}} onClick={() => navigate('home')}>← BACK TO STORE</button>
+          </div>
+        </aside>
+        <main className="admin-main">
+          {activeTab === 'dashboard' && <AdminDashboardTab authHeaders={authHeaders} />}
+          {activeTab === 'products' && <AdminProductsTab authHeaders={authHeaders} toast={toast} />}
+          {activeTab === 'orders' && <AdminOrdersTab authHeaders={authHeaders} toast={toast} />}
+          {activeTab === 'users' && <AdminUsersTab authHeaders={authHeaders} toast={toast} />}
+          {activeTab === 'settings' && <AdminSettingsTab authHeaders={authHeaders} toast={toast} />}
+        </main>
+      </div>
+    </div>
+  );
+}
+
+// ============ ADMIN: DASHBOARD TAB ============
+function AdminDashboardTab({ authHeaders }) {
+  const [stats, setStats] = useState(null);
+
+  useEffect(() => {
+    axios.get(`${API}/dashboard/stats`, authHeaders).then(r => setStats(r.data)).catch(() => {});
+  }, []);
+
+  if (!stats) return <div style={{fontFamily:'var(--font-mono)',color:'var(--cyan)'}}>LOADING STATS...</div>;
+
+  const maxRev = Math.max(...(stats.monthlyRevenue||[]).map(m => m.revenue||0), 1);
+
+  return (
+    <div>
+      <div className="admin-section-title">DASHBOARD OVERVIEW</div>
+      <div className="stats-grid">
+        {[
+          { icon:'💰', val:`$${(stats.totalRevenue||0).toFixed(0)}`, label:'TOTAL REVENUE', cls:'cyan' },
+          { icon:'📦', val:stats.totalOrders, label:'TOTAL ORDERS', cls:'gold' },
+          { icon:'🧴', val:stats.totalProducts, label:'PRODUCTS', cls:'green' },
+          { icon:'👥', val:stats.totalCustomers, label:'CUSTOMERS', cls:'red' },
+        ].map((s,i) => (
+          <div key={i} className={`stat-card ${s.cls}`}>
+            <div className="stat-icon">{s.icon}</div>
+            <div className="stat-val">{s.val}</div>
+            <div className="stat-label">{s.label}</div>
+          </div>
+        ))}
+      </div>
+
+      <div style={{display:'grid',gridTemplateColumns:'2fr 1fr',gap:20,marginBottom:24}}>
+        {/* Revenue Chart */}
+        <div className="card-cyber" style={{padding:24}}>
+          <div style={{fontFamily:'var(--font-mono)',fontSize:11,color:'var(--cyan)',letterSpacing:2,marginBottom:16}}>// MONTHLY REVENUE</div>
+          <div className="bar-chart">
+            {(stats.monthlyRevenue||[]).map((m,i) => (
+              <div key={i} style={{flex:1,display:'flex',flexDirection:'column',alignItems:'center'}}>
+                <div className="bar" style={{height:`${Math.max(4,((m.revenue||0)/maxRev)*130)}px`,width:'100%',position:'relative'}}>
+                  <span className="bar-val">${Math.round(m.revenue||0)}</span>
+                </div>
+                <div className="bar-label">{(m.month||'').slice(5)}</div>
+              </div>
+            ))}
+            {!stats.monthlyRevenue?.length && (
+              <div style={{color:'var(--text-dim)',fontFamily:'var(--font-mono)',fontSize:12}}>No data yet</div>
+            )}
+          </div>
+        </div>
+        {/* Order Status */}
+        <div className="card-cyber" style={{padding:24}}>
+          <div style={{fontFamily:'var(--font-mono)',fontSize:11,color:'var(--cyan)',letterSpacing:2,marginBottom:16}}>// ORDER STATUS</div>
+          {(stats.ordersByStatus||[]).map((s,i) => (
+            <div key={i} style={{display:'flex',justifyContent:'space-between',padding:'8px 0',borderBottom:'1px solid var(--border)',fontFamily:'var(--font-mono)',fontSize:12}}>
+              <span className={`status-badge status-${s.status}`}>{s.status}</span>
+              <span style={{color:'var(--text-bright)'}}>{s.cnt}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Recent Orders */}
+      <div className="card-cyber" style={{padding:24,marginBottom:20}}>
+        <div style={{fontFamily:'var(--font-mono)',fontSize:11,color:'var(--cyan)',letterSpacing:2,marginBottom:16}}>// RECENT ORDERS</div>
+        <div style={{overflowX:'auto'}}>
+          <table className="cyber-table">
+            <thead><tr><th>ORDER ID</th><th>CUSTOMER</th><th>TOTAL</th><th>STATUS</th><th>DATE</th></tr></thead>
+            <tbody>
+              {(stats.recentOrders||[]).map(o => (
+                <tr key={o.id}>
+                  <td style={{color:'var(--cyan)'}}>{o.id.slice(0,8).toUpperCase()}</td>
+                  <td>{o.customer_name}</td>
+                  <td style={{color:'var(--gold)'}}>${(o.total||0).toFixed(2)}</td>
+                  <td><span className={`status-badge status-${o.status}`}>{o.status}</span></td>
+                  <td style={{color:'var(--text-dim)'}}>{new Date(o.created_at).toLocaleDateString()}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ============ ADMIN: PRODUCTS ============
+function AdminProductsTab({ authHeaders, toast }) {
+  const [products, setProducts] = useState([]);
+  const [showModal, setShowModal] = useState(false);
+  const [editing, setEditing] = useState(null);
+  const empty = { name:'', description:'', price:'', sale_price:'', category:'signature', stock:'', image:'', badge:'', featured:false,
+    specs_cpu:'', specs_ram:'', specs_rem:'', specs_uss:'' };
+  const [form, setForm] = useState(empty);
+
+  const load = () => axios.get(`${API}/products`, authHeaders).then(r => setProducts(r.data)).catch(() => {});
+  useEffect(() => { load(); }, []);
+
+  const openAdd = () => { setEditing(null); setForm(empty); setShowModal(true); };
+  const openEdit = (p) => {
+    setEditing(p);
+    const specs = typeof p.specs === 'object' ? p.specs : {};
+    setForm({ name:p.name, description:p.description||'', price:p.price, sale_price:p.sale_price||'',
+      category:p.category||'signature', stock:p.stock||0, image:p.image||'', badge:p.badge||'', featured:!!p.featured,
+      specs_cpu:specs.CPU||'', specs_ram:specs.RAM||'', specs_rem:specs.REM||'', specs_uss:specs.USS||'' });
+    setShowModal(true);
+  };
+
+  const handleSave = async () => {
+    const specs = { CPU: form.specs_cpu, RAM: form.specs_ram, REM: form.specs_rem, USS: form.specs_uss };
+    const payload = { name:form.name, description:form.description, price:parseFloat(form.price)||0,
+      sale_price: form.sale_price ? parseFloat(form.sale_price) : null, category:form.category,
+      stock:parseInt(form.stock)||0, image:form.image, badge:form.badge||null, featured:form.featured, specs };
+    try {
+      if (editing) await axios.put(`${API}/products/${editing.id}`, payload, authHeaders);
+      else await axios.post(`${API}/products`, payload, authHeaders);
+      toast(editing ? 'Product updated' : 'Product added', 'success');
+      setShowModal(false); load();
+    } catch { toast('Error saving product', 'error'); }
+  };
+
+  const handleDelete = async (id) => {
+    if (!confirm('Delete this product?')) return;
+    await axios.delete(`${API}/products/${id}`, authHeaders);
+    toast('Product deleted', 'success'); load();
+  };
+
+  return (
+    <div>
+      <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:24}}>
+        <div className="admin-section-title" style={{margin:0}}>PRODUCTS</div>
+        <button className="btn-primary" onClick={openAdd}>+ ADD PRODUCT</button>
+      </div>
+      <div style={{overflowX:'auto'}}>
+        <table className="cyber-table">
+          <thead><tr><th>IMAGE</th><th>NAME</th><th>PRICE</th><th>STOCK</th><th>CATEGORY</th><th>FEATURED</th><th>ACTIONS</th></tr></thead>
+          <tbody>
+            {products.map(p => (
+              <tr key={p.id}>
+                <td>{p.image ? <img src={p.image} style={{width:50,height:50,objectFit:'cover',border:'1px solid var(--border)'}} alt="" /> : '—'}</td>
+                <td style={{color:'var(--text-bright)'}}>{p.name}</td>
+                <td style={{color:'var(--gold)'}}>${p.price}<br/>{p.sale_price && <span style={{color:'var(--red)',fontSize:10}}>SALE: ${p.sale_price}</span>}</td>
+                <td><span style={{color:p.stock<10?'var(--red)':'var(--green)'}}>{p.stock}</span></td>
+                <td>{p.category}</td>
+                <td>{p.featured ? <span style={{color:'var(--cyan)'}}>✓</span> : '—'}</td>
+                <td>
+                  <div className="table-actions">
+                    <button className="btn-ghost" onClick={() => openEdit(p)}><Icon name="edit" size={12} /></button>
+                    <button className="btn-danger" onClick={() => handleDelete(p.id)}><Icon name="trash" size={12} /></button>
+                  </div>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      {showModal && (
+        <div className="modal-overlay" onClick={e => e.target === e.currentTarget && setShowModal(false)}>
+          <div className="modal">
+            <div className="modal-header">
+              <div className="modal-title">{editing ? 'EDIT PRODUCT' : 'ADD PRODUCT'}</div>
+              <button className="cart-close" onClick={() => setShowModal(false)}><Icon name="x" /></button>
+            </div>
+            <div className="modal-body">
+              {[['name','PRODUCT NAME *'],['description','DESCRIPTION'],['image','IMAGE URL']].map(([k,l]) => (
+                <div className="form-group" key={k}>
+                  <label className="form-label">{l}</label>
+                  {k === 'description'
+                    ? <textarea className="input-cyber" rows={2} value={form[k]} onChange={e => setForm(f => ({...f,[k]:e.target.value}))} style={{resize:'none'}}/>
+                    : <input className="input-cyber" value={form[k]} onChange={e => setForm(f => ({...f,[k]:e.target.value}))} />
+                  }
+                </div>
+              ))}
+              <div className="form-grid-2">
+                <div className="form-group">
+                  <label className="form-label">PRICE *</label>
+                  <input className="input-cyber" type="number" value={form.price} onChange={e => setForm(f => ({...f,price:e.target.value}))} />
+                </div>
+                <div className="form-group">
+                  <label className="form-label">SALE PRICE</label>
+                  <input className="input-cyber" type="number" value={form.sale_price} onChange={e => setForm(f => ({...f,sale_price:e.target.value}))} />
+                </div>
+              </div>
+              <div className="form-grid-2">
+                <div className="form-group">
+                  <label className="form-label">STOCK</label>
+                  <input className="input-cyber" type="number" value={form.stock} onChange={e => setForm(f => ({...f,stock:e.target.value}))} />
+                </div>
+                <div className="form-group">
+                  <label className="form-label">CATEGORY</label>
+                  <select className="input-cyber" value={form.category} onChange={e => setForm(f => ({...f,category:e.target.value}))}>
+                    {['signature','elite','classic'].map(c => <option key={c} value={c}>{c}</option>)}
+                  </select>
+                </div>
+              </div>
+              <div className="form-grid-2">
+                <div className="form-group">
+                  <label className="form-label">BADGE</label>
+                  <select className="input-cyber" value={form.badge} onChange={e => setForm(f => ({...f,badge:e.target.value}))}>
+                    <option value="">NONE</option>
+                    {['FEATURED','NEW','SALE','HOT','PREMIUM'].map(b => <option key={b} value={b}>{b}</option>)}
+                  </select>
+                </div>
+                <div className="form-group" style={{display:'flex',alignItems:'center',gap:12,paddingTop:24}}>
+                  <input type="checkbox" id="featured" checked={form.featured} onChange={e => setForm(f => ({...f,featured:e.target.checked}))} style={{accentColor:'var(--cyan)'}} />
+                  <label htmlFor="featured" className="form-label" style={{marginBottom:0}}>FEATURED</label>
+                </div>
+              </div>
+              <div style={{fontFamily:'var(--font-mono)',fontSize:11,color:'var(--gold)',letterSpacing:2,marginBottom:12,marginTop:8}}>// SYSTEM SPECS</div>
+              {[['specs_cpu','CPU'],['specs_ram','RAM'],['specs_rem','REM'],['specs_uss','USS']].map(([k,l]) => (
+                <div className="form-group" key={k}>
+                  <label className="form-label">{l}</label>
+                  <input className="input-cyber" value={form[k]} onChange={e => setForm(f => ({...f,[k]:e.target.value}))} />
+                </div>
+              ))}
+            </div>
+            <div className="modal-footer">
+              <button className="btn-ghost" onClick={() => setShowModal(false)}>CANCEL</button>
+              <button className="btn-primary" onClick={handleSave}>SAVE PRODUCT</button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ============ ADMIN: ORDERS ============
+function AdminOrdersTab({ authHeaders, toast }) {
+  const [orders, setOrders] = useState([]);
+  const [selected, setSelected] = useState(null);
+
+  const load = () => axios.get(`${API}/orders`, authHeaders).then(r => setOrders(r.data)).catch(() => {});
+  useEffect(() => { load(); }, []);
+
+  const updateStatus = async (id, status) => {
+    await axios.put(`${API}/orders/${id}/status`, { status }, authHeaders);
+    toast('Status updated', 'success'); load();
+  };
+
+  const deleteOrder = async (id) => {
+    if (!confirm('Delete this order?')) return;
+    await axios.delete(`${API}/orders/${id}`, authHeaders);
+    toast('Order deleted', 'success'); load();
+  };
+
+  return (
+    <div>
+      <div className="admin-section-title">ORDERS</div>
+      <div style={{overflowX:'auto'}}>
+        <table className="cyber-table">
+          <thead><tr><th>ID</th><th>CUSTOMER</th><th>EMAIL</th><th>TOTAL</th><th>PAYMENT</th><th>STATUS</th><th>DATE</th><th>ACTIONS</th></tr></thead>
+          <tbody>
+            {orders.map(o => (
+              <tr key={o.id}>
+                <td style={{color:'var(--cyan)',cursor:'pointer'}} onClick={() => setSelected(o)}>{o.id.slice(0,8).toUpperCase()}</td>
+                <td style={{color:'var(--text-bright)'}}>{o.customer_name}</td>
+                <td>{o.customer_email}</td>
+                <td style={{color:'var(--gold)'}}>${(o.total||0).toFixed(2)}</td>
+                <td style={{fontFamily:'var(--font-mono)',fontSize:11,color:'var(--text-dim)'}}>{(o.payment_method||'cod').toUpperCase()}</td>
+                <td>
+                  <select className="input-cyber" style={{padding:'4px 8px',fontSize:11,width:'auto'}} value={o.status}
+                    onChange={e => updateStatus(o.id, e.target.value)}>
+                    {['pending','processing','completed','cancelled'].map(s => <option key={s} value={s}>{s}</option>)}
+                  </select>
+                </td>
+                <td style={{color:'var(--text-dim)'}}>{new Date(o.created_at).toLocaleDateString()}</td>
+                <td>
+                  <div className="table-actions">
+                    <button className="btn-ghost" onClick={() => setSelected(o)}><Icon name="eye" size={12} /></button>
+                    <button className="btn-danger" onClick={() => deleteOrder(o.id)}><Icon name="trash" size={12} /></button>
+                  </div>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      {selected && (
+        <div className="modal-overlay" onClick={e => e.target === e.currentTarget && setSelected(null)}>
+          <div className="modal">
+            <div className="modal-header">
+              <div className="modal-title">ORDER: {selected.id.slice(0,8).toUpperCase()}</div>
+              <button className="cart-close" onClick={() => setSelected(null)}><Icon name="x" /></button>
+            </div>
+            <div className="modal-body">
+              <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:16,marginBottom:20}}>
+                {[['Customer', selected.customer_name],['Email', selected.customer_email],
+                  ['Phone', selected.customer_phone||'—'],['City', selected.city||'—'],
+                  ['Payment', (selected.payment_method||'cod').toUpperCase()],['Status', selected.status.toUpperCase()]
+                ].map(([k,v]) => (
+                  <div key={k}>
+                    <div style={{fontFamily:'var(--font-mono)',fontSize:10,color:'var(--text-dim)',letterSpacing:2,marginBottom:4}}>{k}</div>
+                    <div style={{fontFamily:'var(--font-mono)',fontSize:13,color:'var(--text-bright)'}}>{v}</div>
+                  </div>
+                ))}
+              </div>
+              {selected.address && <div style={{fontFamily:'var(--font-mono)',fontSize:12,color:'var(--text-dim)',marginBottom:20}}>Address: {selected.address}</div>}
+              <div style={{fontFamily:'var(--font-mono)',fontSize:11,color:'var(--cyan)',letterSpacing:2,marginBottom:12}}>// ORDER ITEMS</div>
+              {(selected.items||[]).map(item => (
+                <div key={item.id} style={{display:'flex',justifyContent:'space-between',padding:'8px 0',borderBottom:'1px solid var(--border)',fontFamily:'var(--font-mono)',fontSize:12}}>
+                  <span>{item.product_name} × {item.quantity}</span>
+                  <span style={{color:'var(--cyan)'}}>${(item.price * item.quantity).toFixed(2)}</span>
+                </div>
+              ))}
+              <div style={{display:'flex',justifyContent:'flex-end',marginTop:12,fontFamily:'var(--font-display)',fontSize:20,color:'var(--cyan)'}}>
+                TOTAL: ${(selected.total||0).toFixed(2)}
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ============ ADMIN: USERS ============
+function AdminUsersTab({ authHeaders, toast }) {
+  const [users, setUsers] = useState([]);
+  const load = () => axios.get(`${API}/users`, authHeaders).then(r => setUsers(r.data)).catch(() => {});
+  useEffect(() => { load(); }, []);
+
+  const deleteUser = async (id) => {
+    if (!confirm('Delete this user?')) return;
+    await axios.delete(`${API}/users/${id}`, authHeaders);
+    toast('User deleted', 'success'); load();
+  };
+
+  return (
+    <div>
+      <div className="admin-section-title">USERS</div>
+      <table className="cyber-table">
+        <thead><tr><th>NAME</th><th>EMAIL</th><th>ROLE</th><th>JOINED</th><th>ACTIONS</th></tr></thead>
+        <tbody>
+          {users.map(u => (
+            <tr key={u.id}>
+              <td style={{color:'var(--text-bright)'}}>{u.name}</td>
+              <td>{u.email}</td>
+              <td><span className={`badge ${u.role==='admin'?'badge-gold':'badge-cyan'}`}>{u.role}</span></td>
+              <td style={{color:'var(--text-dim)'}}>{new Date(u.created_at).toLocaleDateString()}</td>
+              <td>{u.role !== 'admin' && <button className="btn-danger" onClick={() => deleteUser(u.id)}><Icon name="trash" size={12} /></button>}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+// ============ ADMIN: SETTINGS ============
+function AdminSettingsTab({ authHeaders, toast }) {
+  const [settings, setSettings] = useState({});
+  const [form, setForm] = useState({});
+
+  useEffect(() => {
+    axios.get(`${API}/settings`, authHeaders).then(r => { setSettings(r.data); setForm(r.data); }).catch(() => {});
+  }, []);
+
+  const save = async () => {
+    await axios.put(`${API}/settings`, form, authHeaders);
+    toast('Settings saved', 'success');
+  };
+
+  const fields = [
+    ['store_name','STORE NAME'], ['store_tagline','TAGLINE'], ['store_email','STORE EMAIL'],
+    ['store_phone','PHONE'], ['currency','CURRENCY'], ['shipping_fee','SHIPPING FEE'],
+    ['theme_primary','PRIMARY COLOR'], ['theme_accent','ACCENT COLOR'],
+  ];
+
+  return (
+    <div>
+      <div className="admin-section-title">STORE SETTINGS</div>
+      <div className="card-cyber" style={{padding:30,maxWidth:600}}>
+        <div style={{fontFamily:'var(--font-mono)',fontSize:11,color:'var(--cyan)',letterSpacing:2,marginBottom:20}}>// GENERAL CONFIGURATION</div>
+        {fields.map(([k,l]) => (
+          <div className="form-group" key={k}>
+            <label className="form-label">{l}</label>
+            <input className="input-cyber" value={form[k]||''} onChange={e => setForm(f => ({...f,[k]:e.target.value}))} />
+          </div>
+        ))}
+        <button className="btn-primary" onClick={save} style={{marginTop:8}}>SAVE SETTINGS</button>
+      </div>
+    </div>
+  );
+}
+
+// ============ ABOUT PAGE ============
+function AboutPage() {
+  const { navigate } = useContext(AppContext);
+  return (
+    <div className="page-enter" style={{paddingTop:100,minHeight:'100vh'}}>
+      <div className="section" style={{maxWidth:800,margin:'0 auto'}}>
+        <div className="section-header">
+          <div className="section-tag">// ABOUT PROTOCOL</div>
+          <h2 className="section-title">ABOUT <span>ION CYPHER</span></h2>
+          <div className="section-line"></div>
+        </div>
+        <div className="card-cyber" style={{padding:40}}>
+          <p style={{color:'var(--text)',lineHeight:1.9,marginBottom:20,fontSize:15}}>
+            ION CYPHER is not just a fragrance brand — it's a system. Built for those who operate in the shadows of 
+            the digital frontier, our scents are engineered like software: precise, layered, and impossible to ignore.
+          </p>
+          <p style={{color:'var(--text-dim)',lineHeight:1.9,marginBottom:30,fontSize:14}}>
+            Every bottle is a compiled binary of rare ingredients. Every spray is an execution. Our Hacker Edition 
+            series is dedicated to those who define presence not by volume, but by impact.
+          </p>
+          <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:20}}>
+            {[['⚡ PRECISION','Each molecule selected with surgical accuracy'],
+              ['🔒 ENCRYPTED','Formulas kept in a proprietary vault'],
+              ['🌐 GLOBAL','Shipped to 40+ countries worldwide'],
+              ['♾️ PERSISTENT','Long-lasting, high-performance sillage']
+            ].map(([t,d]) => (
+              <div key={t} style={{padding:16,background:'var(--bg2)',border:'1px solid var(--border)'}}>
+                <div style={{fontFamily:'var(--font-mono)',fontSize:12,color:'var(--cyan)',marginBottom:8}}>{t}</div>
+                <div style={{fontSize:13,color:'var(--text-dim)'}}>{d}</div>
+              </div>
+            ))}
+          </div>
+          <div style={{marginTop:30}}>
+            <button className="btn-primary" onClick={() => navigate('shop')}>EXPLORE COLLECTION</button>
+          </div>
+        </div>
+      </div>
+      <Footer />
+    </div>
+  );
+}
+
+// ============ FOOTER ============
+function Footer() {
+  const { navigate } = useContext(AppContext);
+  return (
+    <footer className="footer">
+      <div className="footer-grid">
+        <div>
+          <div className="footer-brand">ION <span>CYPHER</span></div>
+          <div className="footer-tagline">// DEFINE YOUR PRESENCE</div>
+          <div style={{marginTop:16,fontFamily:'var(--font-mono)',fontSize:11,color:'var(--text-dim)',lineHeight:1.8}}>
+            <div>hello@ioncypher.com</div>
+            <div>+1 (800) CYPHER-0</div>
+          </div>
+        </div>
+        <div>
+          <div className="footer-col-title">NAVIGATE</div>
+          {[['home','HOME'],['shop','SHOP'],['collections','COLLECTIONS'],['about','ABOUT']].map(([p,l]) => (
+            <span key={p} className="footer-link" onClick={() => navigate(p)}>{l}</span>
+          ))}
+        </div>
+        <div>
+          <div className="footer-col-title">COLLECTIONS</div>
+          {['SIGNATURE','ELITE','CLASSIC','LIMITED'].map(c => (
+            <span key={c} className="footer-link">{c}</span>
+          ))}
+        </div>
+        <div>
+          <div className="footer-col-title">SUPPORT</div>
+          {['SHIPPING INFO','RETURNS','FAQ','CONTACT'].map(c => (
+            <span key={c} className="footer-link">{c}</span>
+          ))}
+        </div>
+      </div>
+      <div className="footer-bottom">
+        <span>© 2024 ION CYPHER — ALL RIGHTS RESERVED</span>
+        <span style={{fontFamily:'var(--font-mono)',fontSize:10,color:'var(--cyan)'}}>hex C00B</span>
+      </div>
+    </footer>
+  );
+}
+
+// ============ APP ============
+function App() {
+  const [loading, setLoading] = useState(true);
+  useEffect(() => { setTimeout(() => setLoading(false), 1800); }, []);
+
+  if (loading) return (
+    <div className="loading-screen">
+      <div className="loading-logo">ION <span>CYPHER</span></div>
+      <div style={{fontFamily:'var(--font-mono)',fontSize:11,color:'var(--text-dim)',letterSpacing:3,marginBottom:20}}>INITIALIZING SYSTEM...</div>
+      <div className="loading-bar-track"><div className="loading-bar-fill"></div></div>
+      <div className="loading-text">DECRYPTING SCENT PROFILE</div>
+    </div>
+  );
+
+  return (
+    <ToastProvider>
+      <AppProvider>
+        <AppInner />
+      </AppProvider>
+    </ToastProvider>
+  );
+}
+
+function AppInner() {
+  const { page } = useContext(AppContext);
+  return (
+    <>
+      <Navbar />
+      <CartSidebar />
+      {page === 'home' && <HomePage />}
+      {page === 'shop' && <ShopPage />}
+      {page === 'collections' && <ShopPage />}
+      {page === 'product' && <ProductDetailPage />}
+      {page === 'checkout' && <CheckoutPage />}
+      {page === 'login' && <LoginPage />}
+      {page === 'admin' && <AdminDashboard />}
+      {page === 'about' && <AboutPage />}
+    </>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body>
+</html>
